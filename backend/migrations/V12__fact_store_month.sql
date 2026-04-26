@@ -1,0 +1,37 @@
+-- TASK-11 fact store month
+-- aggregate grain: store_id + period_month, traceable by batch_id
+
+CREATE TABLE IF NOT EXISTS `fact_store_month` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT 'primary key',
+  `batch_id` BIGINT NOT NULL COMMENT 'import batch id',
+  `store_id` BIGINT NOT NULL COMMENT 'store id',
+  `period_month` DATE NOT NULL COMMENT 'month start date',
+  `gmv` DECIMAL(18,3) NOT NULL DEFAULT 0 COMMENT 'gmv',
+  `payment` DECIMAL(18,3) NOT NULL DEFAULT 0 COMMENT 'payment',
+  `cost_platforms` DECIMAL(18,3) NOT NULL DEFAULT 0 COMMENT 'cost platforms',
+  `sales_num` DECIMAL(18,3) NOT NULL DEFAULT 0 COMMENT 'sales num',
+  `inventory` DECIMAL(18,3) NOT NULL DEFAULT 0 COMMENT 'inventory',
+  `inventory_disposal` DECIMAL(18,3) NOT NULL DEFAULT 0 COMMENT 'inventory disposal',
+  `total_product_cost` DECIMAL(18,3) NOT NULL DEFAULT 0 COMMENT 'total product cost',
+  `total_intl_fee` DECIMAL(18,3) NOT NULL DEFAULT 0 COMMENT 'total intl fee',
+  `total_cost` DECIMAL(18,3) NOT NULL DEFAULT 0 COMMENT 'total cost',
+  `gross_profit` DECIMAL(18,3) NOT NULL DEFAULT 0 COMMENT 'gross profit',
+  `estimated_gross_profit` DECIMAL(18,3) NOT NULL DEFAULT 0 COMMENT 'estimated gross profit',
+  `payment_rate` DECIMAL(9,6) NULL COMMENT 'payment rate',
+  `profit_rate` DECIMAL(9,6) NULL COMMENT 'profit rate',
+  `refund_rate` DECIMAL(9,6) NULL COMMENT 'refund rate',
+  `marketing_rate` DECIMAL(9,6) NULL COMMENT 'marketing rate',
+  `avg_order_price` DECIMAL(18,3) NULL COMMENT 'avg order price',
+  `inventory_gmv_ratio` DECIMAL(9,6) NULL COMMENT 'inventory gmv ratio',
+  `turnover_months` DECIMAL(9,6) NULL COMMENT 'turnover months',
+  `disposal_inventory_rate` DECIMAL(9,6) NULL COMMENT 'disposal inventory rate',
+  `is_active` INT NOT NULL DEFAULT 1 COMMENT 'is active',
+  `is_deleted` INT NOT NULL DEFAULT 0 COMMENT 'is deleted',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'created time',
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT 'updated time',
+  PRIMARY KEY (`id`),
+  KEY `idx_fsm_store_month` (`store_id`, `period_month`),
+  KEY `idx_fsm_batch_id` (`batch_id`),
+  KEY `idx_fsm_active` (`is_active`),
+  UNIQUE KEY `uk_fsm_batch_store_month` (`batch_id`, `store_id`, `period_month`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='fact store month';

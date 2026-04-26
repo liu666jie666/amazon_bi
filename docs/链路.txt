@@ -1,0 +1,79 @@
+
+source ./activate
+cd /var/www/amazon_analytics/backend/
+python3 -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+
+cd /var/www/amazon_analytics/backend/
+# 激活虚拟环境
+source /var/www/amazon_analytics/backend/myenv/bin/activate
+
+# 升级 passlib 到最新版本
+pip install --upgrade passlib
+
+# 如果问题仍然存在，尝试指定 bcrypt 版本
+pip install bcrypt==4.0.1
+
+# 或者使用兼容性更好的组合
+pip uninstall bcrypt passlib -y
+pip install bcrypt==4.0.1 passlib==1.7.4
+
+
+# backend
+cd backend
+python3 -m pip install -r requirements.txt
+python3 -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+python -m pytest
+
+# frontend
+cd frontend
+npm install
+npm run dev
+npm run build
+
+ensfE9ZcFu3bQRT4
+
+ALTER USER 'root'@'localhost' IDENTIFIED BY 'LiuJie#123';
+
+系统主链路可以抽象成
+文件上传
+-> 导入批次
+-> 原始解析(sheet/row/cell)
+-> 标准化(stg)
+-> 规格匹配 / listing 匹配 / 成本回填
+-> 产品月事实(fact_product_month)
+-> 店铺月事实(fact_store_month)
+-> active 批次切换
+-> 查询 API
+-> 前端分析页面
+
+ 利润系统真正关键的是：
+上传 → 解析 → raw → stg → 匹配 → 计算 → fact → 分析→  覆盖→ 删除→ 清理
+再叠加两条治理链：
+text
+删除批次 -> 删除 raw/stg/fact -> 如为 active 则恢复上一批次
+店铺清理 -> 异步任务 -> 审计日志 -> 清理多表
+
+
+
+
+产品业绩页面
+店铺业绩页面
+产品利润分析页面
+店铺利润分析页面
+ASIN 诊断页面
+店铺诊断页面
+个人绩效页面
+
+
+我做几个补充，和你的分析放在一起进行优化，然后加到TASK-17 的增强版补丁
+1、GMV构成= 销售额- 平台侧成本-物流成本-产品成本， 非平台成本大家都一致，所以这里只统计构成，如果产品成本占比过高，就是明显的卖了更多商品才有同样多的GMV，客单价偏低。
+2、平台侧成本= 库存费用+营销费用+退款费用+库存弃置费， 这里同样显示平台侧成本构成，按照所有同市场店铺平均值进行比较，如果营销费用过高，明显营销问题； 退款过高，产品问题；库存过高，库存规划问题；营销费用/GMV
+ 
+3、库存层面： 
+	3.1 我计算的是 Inventory/GMV， 如果1000GMV，500件库存的店铺显然比1000件的效率高
+	3.2 DisposalInventoryRate，统计弃置库存比例和弃置数量，发现库存偷跑，避免运营盲目发货
+	3.3  Inventory/SalesNum， 是否存在超多库存
+4、ASIN层面
+	4.1 盈利/亏损 sku占比，检查是否存在店铺定位和结构问题，比如100个sku，只有10个赚钱
+	4.2 贡献与拖累：你的建议
+5、个人趋势，按照月份排列，如果一直没有改善，就需要进行人员优化
